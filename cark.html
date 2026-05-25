@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Futbol Çarkı ve Skor Panosu</title>
+    <style>
+        :root {
+            --bg-main: #0d131a;
+            --bg-card: #151f2b;
+            --bg-input: #1b2735;
+            --accent-green: #00e676;
+            --accent-blue: #00b0ff;
+            --accent-red: #ff5252;
+            --text-light: #ffffff;
+            --text-muted: #8b9dc3;
+            --border-glow: #22344d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: '-apple-system', BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            margin-top: 10px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-glow);
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        /* Kurulum Alanı Elementleri */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-glow);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background-color: var(--bg-input);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-glow);
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent-blue);
+            height: 6px;
+            border-radius: 3px;
+        }
+
+        .range-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: var(--accent-blue);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background-color: var(--accent-green);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-spin {
+            background-color: var(--accent-green);
+            font-size: 1.2rem;
+            padding: 16px;
+            width: 100%;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3);
+        }
+
+        .btn-spin:disabled {
+            background-color: #1b3527;
+            color: #555;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Eklenen Oyuncu Listesi */
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .player-badge {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-glow);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Oyun Alanı */
+        #game-area {
+            display: none;
+            width: 100%;
+        }
+
+        /* Slot Tasarımı */
+        .slots-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .slot-box {
+            background: linear-gradient(135deg, var(--bg-card) 0%, #1a293a 100%);
+            border: 2px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .slot-index {
+            background-color: var(--bg-input);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: bold;
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .slot-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+            transition: transform 0.05s ease-in-out;
+            flex: 1;
+        }
+
+        .slot-box.spinning {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(0, 176, 255, 0.2);
+        }
+
+        .slot-box.spinning .slot-text {
+            animation: slotScroll 0.08s infinite linear;
+        }
+
+        @keyframes slotScroll {
+            0% { transform: translateY(-5px); opacity: 0.7; }
+            50% { transform: translateY(5px); opacity: 0.7; }
+            100% { transform: translateY(-5px); opacity: 0.7; }
+        }
+
+        /* Skor Tablosu */
+        .score-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-input);
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .player-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            max-width: 50%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-count {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .btn-minus {
+            background-color: var(--accent-red);
+        }
+
+        .btn-plus {
+            background-color: var(--accent-green);
+            color: #000;
+        }
+
+        .score-display {
+            font-size: 1.4rem;
+            font-weight: 800;
+            min-width: 45px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Mobil Optimizasyon ve Dokunmatik Dostu */
+        @media (max-width: 400px) {
+            header h1 { font-size: 1.5rem; }
+            .slot-text { font-size: 1.05rem; }
+            .score-display { font-size: 1.25rem; }
+            .btn-count { width: 34px; height: 34px; font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>⚽ Futbol Slot Çarkı</h1>
+            <p>Mobil Uyumlu Kura ve Skor Sistemi</p>
+        </header>
+
+        <!-- AŞAMA 1: AYARLAR VE OYUNCU GİRİŞİ -->
+        <div id="setup-area">
+            <div class="card">
+                <h2>1. Slot Sayısını Belirle</h2>
+                <div class="form-group">
+                    <div class="range-container">
+                        <input type="range" id="slot-count" min="4" max="7" value="5" oninput="updateRangeVal(this.value)">
+                        <div class="range-value" id="range-val">5</div>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; text-align: center;">En az 4, en fazla 7 slot açabilirsiniz.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>2. Oyuncuları Ekle</h2>
+                <div class="form-group">
+                    <div class="input-row">
+                        <input type="text" id="player-name-input" placeholder="Örn: Ahmet" autocomplete="off">
+                        <button class="btn" onclick="addPlayerName()">Ekle</button>
+                    </div>
+                </div>
+                <div class="badge-container" id="player-badges">
+                    <!-- Oyuncu isimleri buraya gelecek -->
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="initGame()">Oyunu Başlat ➔</button>
+        </div>
+
+        <!-- AŞAMA 2: OYUN ALANI -->
+        <div id="game-area">
+            <!-- Slotlar -->
+            <div class="slots-grid" id="slots-container">
+                <!-- Dinamik slotlar buraya oluşturulacak -->
+            </div>
+
+            <!-- Çark Butonu -->
+            <button class="btn btn-spin" id="spin-btn" onclick="triggerSpin()">🎲 Çarkı Bas</button>
+
+            <!-- Skor Tablosu -->
+            <div class="card" style="margin-top: 25px;">
+                <h2>Puan Tablosu</h2>
+                <div class="score-list" id="scoreboard-container">
+                    <!-- Dinamik skorlar buraya gelecek -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Geniş Futbol Takımı Havuzu
+        const footballTeams = [
+            "Galatasaray", "Fenerbahçe", "Beşiktaş", "Trabzonspor", "Başakşehir",
+            "Real Madrid", "Barcelona", "Atlético Madrid", "Sevilla", "Villarreal",
+            "Manchester City", "Arsenal", "Liverpool", "Manchester United", "Chelsea", "Tottenham",
+            "Bayern Münih", "Borussia Dortmund", "Bayer Leverkusen", "RB Leipzig",
+            "Juventus", "Inter Milan", "AC Milan", "Napoli", "AS Roma", "Atalanta",
+            "Paris Saint-Germain", "Marseille", "Lyon", "Monaco", "Ajax", "PSV Eindhoven",
+            "Benfica", "FC Porto", "Sporting CP", "Boca Juniors", "River Plate", "Celtic"
+        ];
+
+        let playersList = [];
+        let totalSlots = 5;
+        let runningAnimation = false;
+
+        // Slot aralığı göstergesini güncelle
+        function updateRangeVal(val) {
+            document.getElementById('range-val').innerText = val;
+            totalSlots = parseInt(val);
+        }
+
+        // Listeye oyuncu ekleme
+        function addPlayerName() {
+            const input = document.getElementById('player-name-input');
+            const name = input.value.trim();
+            if (name !== "") {
+                playersList.push({ name: name, score: 0 });
+                input.value = "";
+                renderBadges();
+                input.focus();
+            }
+        }
+
+        // Klavyeden enter basınca ekleme
+        document.getElementById('player-name-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addPlayerName();
+            }
+        });
+
+        // Küçük isim etiketlerini ekrana basma
+        function renderBadges() {
+            const container = document.getElementById('player-badges');
+            container.innerHTML = "";
+            playersList.forEach(p => {
+                const badge = document.createElement('div');
+                badge.className = 'player-badge';
+                badge.innerHTML = `👤 ${p.name}`;
+                container.appendChild(badge);
+            });
+        }
+
+        // Oyunu ve arayüzü başlatma
+        function initGame() {
+            if (playersList.length === 0) {
+                alert("Lütfen önce en az 1 oyuncu ismi girin!");
+                return;
+            }
+
+            // Kurulum alanını gizle, oyun alanını aç
+            document.getElementById('setup-area').style.display = 'none';
+            document.getElementById('game-area').style.display = 'block';
+
+            // Seçilen sayı kadar slot oluşturma
+            const slotsContainer = document.getElementById('slots-container');
+            slotsContainer.innerHTML = "";
+            for (let i = 0; i < totalSlots; i++) {
+                const slotBox = document.createElement('div');
+                slotBox.className = 'slot-box';
+                slotBox.id = `slot-box-${i}`;
+                slotBox.innerHTML = `
+                    <div class="slot-index">${i + 1}</div>
+                    <div class="slot-text" id="slot-text-${i}">Butona Basın...</div>
+                `;
+                slotsContainer.appendChild(slotBox);
+            }
+
+            // Skor tablosunu basma
+            renderScoreboard();
+        }
+
+        // Skor tablosunu yenileme
+        function renderScoreboard() {
+            const container = document.getElementById('scoreboard-container');
+            container.innerHTML = "";
+            playersList.forEach((player, idx) => {
+                const row = document.createElement('div');
+                row.className = 'score-item';
+                row.innerHTML = `
+                    <div class="player-title">${player.name}</div>
+                    <div class="counter-controls">
+                        <button class="btn-count btn-minus" onclick="changeScore(${idx}, -1)">-</button>
+                        <div class="score-display" id="score-val-${idx}">${player.score}</div>
+                        <button class="btn-count btn-plus" onclick="changeScore(${idx}, 1)">+</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Skoru arttırma/azaltma
+        function changeScore(idx, delta) {
+            playersList[idx].score += delta;
+            document.getElementById(`score-val-${idx}`).innerText = playersList[idx].score;
+        }
+
+        // Çarkı bas tetikleyicisi
+        function triggerSpin() {
+            if (runningAnimation) return;
+            runningAnimation = true;
+
+            const spinBtn = document.getElementById('spin-btn');
+            spinBtn.disabled = true;
+            spinBtn.innerText = "Kura Çekiliyor...";
+
+            // Kutulara görsel animasyon sınıfı ekle
+            for (let i = 0; i < totalSlots; i++) {
+                document.getElementById(`slot-box-${i}`).classList.add('spinning');
+            }
+
+            let tickCount = 0;
+            const maxTicks = 25; // Hızlı değişim sayısı
+
+            const interval = setInterval(() => {
+                for (let i = 0; i < totalSlots; i++) {
+                    const randTeam = footballTeams[Math.floor(Math.random() * footballTeams.length)];
+                    document.getElementById(`slot-text-${i}`).innerText = randTeam;
+                }
+                tickCount++;
+
+                if (tickCount >= maxTicks) {
+                    clearInterval(interval);
+                    
+                    // Final seçimi - Aynı takımların denk gelmemesi için benzersiz havuz yönetimi
+                    let availableTeams = [...footballTeams];
+                    for (let i = 0; i < totalSlots; i++) {
+                        const box = document.getElementById(`slot-box-${i}`);
+                        box.classList.remove('spinning');
+                        
+                        const randomIndex = Math.floor(Math.random() * availableTeams.length);
+                        const finalTeam = availableTeams[randomIndex];
+                        
+                        document.getElementById(`slot-text-${i}`).innerText = finalTeam;
+                        
+                        // Eğer slot sayısı takım havuzundan fazla değilse benzersiz git (zaten 4-7 arası olduğu için güvenli)
+                        availableTeams.splice(randomIndex, 1);
+                    }
+
+                    runningAnimation = false;
+                    spinBtn.disabled = false;
+                    spinBtn.innerText = "🎲 Tekrar Çarkı Bas";
+                }
+            }, 70); // 70ms hızında isim kayması efekti
+        }
+    </script>
+</body>
+</html>
